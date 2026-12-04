@@ -1,28 +1,100 @@
+import { useEffect, useState } from 'react';
+
 import {
     GraduationCap,
     Bookmark,
     CalendarDays,
     UserRound,
-    LogOut
+    LogOut,
+    LayoutDashboard,
+    Search,
+    Bell,
+    Menu,
+    X,
+    ArrowRight
 } from 'lucide-react';
 
-import { useNavigate } from 'react-router-dom';
+import {
+    Link,
+    useNavigate
+} from 'react-router-dom';
+
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../context/AuthContext';
 
+import {
+    getProfile
+} from '../services/profileService';
+
+import ProfileProgress
+    from '../components/ProfileProgress';
+
 function StudentDashboard() {
 
     const { user, logout } = useAuth();
+
     const navigate = useNavigate();
 
+    const [completeness, setCompleteness] =
+        useState(null);
+
+    const [profileError, setProfileError] =
+        useState('');
+
+    const [sidebarOpen, setSidebarOpen] =
+        useState(false);
+
+
+    // Load profile completeness
+    useEffect(() => {
+
+        let cancelled = false;
+
+        getProfile()
+
+            .then(response => {
+
+                if (!cancelled) {
+
+                    setCompleteness(
+                        response.completeness
+                    );
+
+                }
+
+            })
+
+            .catch(error => {
+
+                if (!cancelled) {
+
+                    setProfileError(
+                        error.response?.data?.message ||
+                        'Unable to load profile information'
+                    );
+
+                }
+
+            });
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, []);
+
+
+    // Logout
     const handleLogout = async () => {
 
         try {
 
             await logout();
 
-            toast.success('Logged out successfully');
+            toast.success(
+                'Logged out successfully'
+            );
 
             navigate('/login', {
                 replace: true
@@ -35,141 +107,568 @@ function StudentDashboard() {
         }
     };
 
-    const cards = [
+
+    // Sidebar navigation
+    const menuItems = [
+
         {
-            title: 'Recommended Scholarships',
-            icon: GraduationCap
+            title: 'Dashboard',
+            icon: LayoutDashboard,
+            path: '/dashboard'
         },
+
+        {
+            title: 'Discover Scholarships',
+            icon: Search,
+            path: '/#scholarships'
+        },
+
         {
             title: 'Saved Scholarships',
-            icon: Bookmark
+            icon: Bookmark,
+            path: null
         },
+
         {
-            title: 'Upcoming Deadlines',
-            icon: CalendarDays
+            title: 'Notifications',
+            icon: Bell,
+            path: null
         },
+
         {
             title: 'My Profile',
-            icon: UserRound
+            icon: UserRound,
+            path: '/profile'
         }
+
     ];
+
+
+    // Dashboard cards
+    const cards = [
+
+        {
+            title: 'Recommended Scholarships',
+            icon: GraduationCap,
+            description: 'Coming in Phase 6',
+            color: 'bg-indigo-100 text-indigo-600'
+        },
+
+        {
+            title: 'Saved Scholarships',
+            icon: Bookmark,
+            description: 'Coming in Phase 7',
+            color: 'bg-blue-100 text-blue-600'
+        },
+
+        {
+            title: 'Upcoming Deadlines',
+            icon: CalendarDays,
+            description: 'Coming in Phase 8',
+            color: 'bg-orange-100 text-orange-600'
+        },
+
+        {
+            title: 'Profile Completeness',
+            icon: UserRound,
+
+            description:
+                completeness === null
+                    ? 'Not available'
+                    : `${completeness}% completed`,
+
+            color: 'bg-green-100 text-green-600'
+        }
+
+    ];
+
 
     return (
 
         <div className="min-h-screen bg-slate-50">
 
-            <nav className="bg-white border-b
-                            border-slate-200
-                            px-6 py-5 flex items-center
-                            justify-between">
 
-                <div className="flex items-center gap-2
-                                text-indigo-600
-                                font-bold text-xl">
+            {/* Mobile Navigation */}
 
-                    <GraduationCap size={30} />
+            <header className="lg:hidden bg-white
+                               border-b border-slate-200
+                               px-5 py-4 flex items-center
+                               justify-between">
+
+                <Link
+                    to="/dashboard"
+                    className="flex items-center gap-2
+                               font-bold text-indigo-600"
+                >
+
+                    <GraduationCap size={28} />
+
                     ScholarSeek
 
-                </div>
+                </Link>
 
                 <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-2
-                               text-slate-600
-                               hover:text-red-600"
+                    onClick={() =>
+                        setSidebarOpen(!sidebarOpen)
+                    }
+                    aria-label="Toggle navigation"
+                    aria-expanded={sidebarOpen}
                 >
-                    <LogOut size={20} />
-                    Logout
+
+                    {sidebarOpen
+                        ? <X size={26} />
+                        : <Menu size={26} />}
+
                 </button>
 
-            </nav>
+            </header>
 
-            <main className="max-w-7xl mx-auto p-6
-                             md:p-10">
 
-                <h1 className="text-3xl font-bold
-                               text-slate-900">
-                    Welcome, {user?.full_name || 'Student'}!
-                </h1>
+            {/* Mobile Overlay */}
 
-                <p className="text-slate-500 mt-2">
-                    Your scholarship journey starts here.
-                </p>
+            {sidebarOpen && (
 
-                <div className="grid grid-cols-1
-                                sm:grid-cols-2
-                                lg:grid-cols-4
-                                gap-6 mt-8">
+                <div
+                    onClick={() =>
+                        setSidebarOpen(false)
+                    }
+                    className="fixed inset-0 bg-black/30
+                               z-30 lg:hidden"
+                />
 
-                    {cards.map(card => {
+            )}
 
-                        const Icon = card.icon;
 
-                        return (
+            {/* Sidebar */}
 
-                            <div
-                                key={card.title}
-                                className="bg-white border
-                                           border-slate-200
-                                           rounded-2xl p-6
-                                           shadow-sm"
-                            >
+            <aside className={
 
-                                <Icon
-                                    className="text-indigo-600"
-                                    size={30}
-                                />
+                `fixed top-0 left-0 z-40
+                 w-64 h-screen bg-white
+                 border-r border-slate-200
+                 flex flex-col transition-transform
+                 lg:translate-x-0
+                 ${sidebarOpen
+                    ? 'translate-x-0'
+                    : '-translate-x-full'}`
 
-                                <h2 className="font-bold
-                                               mt-4 text-slate-900">
-                                    {card.title}
-                                </h2>
+            }>
 
-                                <p className="text-slate-500
-                                              text-sm mt-2">
-                                    Coming soon
-                                </p>
+                <div className="px-6 py-7
+                                border-b border-slate-200">
 
-                            </div>
+                    <Link
+                        to="/dashboard"
+                        className="flex items-center
+                                   gap-3 text-indigo-600
+                                   font-bold text-xl"
+                    >
 
-                        );
-                    })}
+                        <div className="bg-indigo-600
+                                        text-white
+                                        p-2 rounded-xl">
+
+                            <GraduationCap size={28} />
+
+                        </div>
+
+                        ScholarSeek
+
+                    </Link>
 
                 </div>
 
-                <section className="bg-white rounded-2xl
-                                    border border-slate-200
-                                    p-6 mt-8">
 
-                    <h2 className="font-bold text-xl mb-5">
-                        Account Information
-                    </h2>
+                <div className="p-4 flex-1
+                                overflow-y-auto">
 
-                    <div className="space-y-3">
+                    <p className="text-xs
+                                  font-semibold
+                                  text-slate-400
+                                  px-3 mb-4">
 
-                        <p>
-                            <strong>Name:</strong>{' '}
-                            {user?.full_name}
-                        </p>
+                        STUDENT MENU
 
-                        <p>
-                            <strong>Email:</strong>{' '}
-                            {user?.email}
-                        </p>
+                    </p>
 
-                        <p>
-                            <strong>Role:</strong>{' '}
-                            {user?.role}
-                        </p>
+                    <nav className="space-y-2">
 
-                        <p className="text-green-600">
-                            <strong>Status:</strong>{' '}
-                            {user?.status}
+                        {menuItems.map(item => {
+
+                            const Icon = item.icon;
+
+                            return item.path ? (
+
+                                <Link
+                                    key={item.title}
+                                    to={item.path}
+                                    onClick={() =>
+                                        setSidebarOpen(false)
+                                    }
+                                    className={
+
+                                        `flex items-center
+                                         gap-3 px-3 py-3
+                                         rounded-xl text-sm
+                                         font-medium
+                                         ${item.path === '/dashboard'
+                                            ? 'bg-indigo-100 text-indigo-700'
+                                            : 'text-slate-600 hover:bg-slate-100'}`
+
+                                    }
+                                >
+
+                                    <Icon size={20} />
+
+                                    {item.title}
+
+                                </Link>
+
+                            ) : (
+
+                                <button
+                                    key={item.title}
+                                    disabled
+                                    className="w-full flex
+                                               items-center gap-3
+                                               px-3 py-3
+                                               text-sm text-slate-400"
+                                >
+
+                                    <Icon size={20} />
+
+                                    {item.title}
+
+                                </button>
+
+                            );
+
+                        })}
+
+                    </nav>
+
+                </div>
+
+
+                {/* Account Details */}
+
+                <div className="p-4 border-t
+                                border-slate-200">
+
+                    <div className="flex items-center
+                                    gap-3 mb-5">
+
+                        <div className="bg-indigo-100
+                                        text-indigo-600
+                                        w-11 h-11 rounded-full
+                                        flex items-center
+                                        justify-center
+                                        font-bold shrink-0">
+
+                            {(user?.full_name ||
+                                'S').charAt(0).toUpperCase()}
+
+                        </div>
+
+                        <div className="min-w-0">
+
+                            <p className="font-semibold
+                                          text-sm truncate">
+
+                                {user?.full_name}
+
+                            </p>
+
+                            <p className="text-xs
+                                          text-slate-500
+                                          truncate">
+
+                                {user?.email}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        onClick={handleLogout}
+                        className="flex items-center
+                                   gap-3 w-full px-3 py-3
+                                   rounded-xl text-red-600
+                                   hover:bg-red-50 text-sm"
+                    >
+
+                        <LogOut size={20} />
+
+                        Logout
+
+                    </button>
+
+                </div>
+
+            </aside>
+
+
+            {/* Main Dashboard */}
+
+            <main className="lg:ml-64
+                             p-5 md:p-10">
+
+                <div className="max-w-7xl mx-auto">
+
+
+                    {/* Welcome Section */}
+
+                    <div className="mb-8">
+
+                        <h1 className="text-3xl font-bold
+                                       text-slate-900">
+
+                            Welcome, {user?.full_name || 'Student'}!
+
+                        </h1>
+
+                        <p className="text-slate-500 mt-2">
+
+                            Discover opportunities for
+                            your educational journey.
+
                         </p>
 
                     </div>
 
-                </section>
+
+                    {/* Overview Cards */}
+
+                    <div className="grid grid-cols-1
+                                    sm:grid-cols-2
+                                    xl:grid-cols-4 gap-5">
+
+                        {cards.map(card => {
+
+                            const Icon = card.icon;
+
+                            return (
+
+                                <div
+                                    key={card.title}
+                                    className="bg-white border
+                                               border-slate-200
+                                               p-6 rounded-2xl
+                                               shadow-sm"
+                                >
+
+                                    <div className={
+
+                                        `${card.color}
+                                         p-3 rounded-xl
+                                         w-fit`
+
+                                    }>
+
+                                        <Icon size={26} />
+
+                                    </div>
+
+                                    <h2 className="font-semibold
+                                                   text-slate-900
+                                                   mt-4">
+
+                                        {card.title}
+
+                                    </h2>
+
+                                    <p className="text-sm
+                                                  text-slate-500
+                                                  mt-2">
+
+                                        {card.description}
+
+                                    </p>
+
+                                </div>
+
+                            );
+
+                        })}
+
+                    </div>
+
+
+                    {/* Profile Completeness */}
+
+                    <div className="mt-8">
+
+                        {profileError ? (
+
+                            <p className="text-red-600
+                                          bg-white border
+                                          border-red-200
+                                          p-5 rounded-xl">
+
+                                {profileError}
+
+                            </p>
+
+                        ) : completeness === null ? (
+
+                            <p className="text-slate-500">
+
+                                Loading profile progress...
+
+                            </p>
+
+                        ) : (
+
+                            <ProfileProgress
+                                percentage={completeness}
+                            />
+
+                        )}
+
+                    </div>
+
+
+                    {/* Profile Action */}
+
+                    <section className="bg-indigo-600
+                                        text-white rounded-2xl
+                                        p-7 mt-6">
+
+                        <h2 className="text-xl font-bold">
+
+                            {completeness === 100
+
+                                ? 'Your profile is ready!'
+
+                                : 'Complete your student profile'}
+
+                        </h2>
+
+                        <p className="text-indigo-100
+                                      mt-2 max-w-xl">
+
+                            Keep your academic and financial
+                            information updated so ScholarSeek
+                            can provide relevant scholarship
+                            recommendations.
+
+                        </p>
+
+                        <Link
+                            to="/profile"
+                            className="inline-flex items-center
+                                       gap-2 bg-white
+                                       text-indigo-700
+                                       px-5 py-3 rounded-xl
+                                       font-semibold mt-5"
+                        >
+
+                            {completeness === 100
+                                ? 'View My Profile'
+                                : 'Complete My Profile'}
+
+                            <ArrowRight size={18} />
+
+                        </Link>
+
+                    </section>
+
+
+                    {/* Account Information */}
+
+                    <section className="bg-white border
+                                        border-slate-200
+                                        rounded-2xl p-6 mt-8">
+
+                        <h2 className="text-lg font-bold
+                                       text-slate-900 mb-5">
+
+                            Account Information
+
+                        </h2>
+
+                        <div className="grid grid-cols-1
+                                        md:grid-cols-2
+                                        gap-5">
+
+                            <div>
+
+                                <p className="text-sm
+                                              text-slate-500">
+
+                                    Full Name
+
+                                </p>
+
+                                <p className="font-medium">
+
+                                    {user?.full_name}
+
+                                </p>
+
+                            </div>
+
+                            <div>
+
+                                <p className="text-sm
+                                              text-slate-500">
+
+                                    Email Address
+
+                                </p>
+
+                                <p className="font-medium">
+
+                                    {user?.email}
+
+                                </p>
+
+                            </div>
+
+                            <div>
+
+                                <p className="text-sm
+                                              text-slate-500">
+
+                                    Account Role
+
+                                </p>
+
+                                <p className="font-medium
+                                              capitalize">
+
+                                    {user?.role}
+
+                                </p>
+
+                            </div>
+
+                            <div>
+
+                                <p className="text-sm
+                                              text-slate-500">
+
+                                    Account Status
+
+                                </p>
+
+                                <p className="text-green-600
+                                              font-semibold
+                                              capitalize">
+
+                                    {user?.status}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
 
             </main>
 

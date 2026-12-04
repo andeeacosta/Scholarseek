@@ -12,6 +12,10 @@ const scholarshipRoutes = require(
     './routes/scholarshipRoutes'
 );
 
+const profileRoutes = require(
+    './routes/profileRoutes'
+);
+
 const app = express();
 
 const PORT = process.env.PORT || 5000;
@@ -106,12 +110,15 @@ app.get('/api/test-db', async (req, res) => {
 // SCHOLARSHIP ROUTES
 // ==========================================
 
-app.use(
-    '/api/scholarships',
-    scholarshipRoutes
-);
+// Scholarship routes
+app.use('/api/scholarships', scholarshipRoutes);
 
+// Authentication routes
 app.use('/api/auth', authRoutes);
+
+// Student profile routes
+app.use('/api/profile', profileRoutes);
+
 
 
 // ==========================================

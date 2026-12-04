@@ -19,6 +19,31 @@ const supabase = createClient(
             autoRefreshToken: false,
             persistSession: false,
             detectSessionInUrl: false
+        },
+
+        global: {
+            fetch: async (url, options) => {
+                try {
+                    return await fetch(url, options);
+                } catch (error) {
+                    console.error(
+                        'Supabase network error:',
+                        error.message
+                    );
+
+                    console.error(
+                        'Network error code:',
+                        error.cause?.code
+                    );
+
+                    console.error(
+                        'Network error details:',
+                        error.cause?.message
+                    );
+
+                    throw error;
+                }
+            }
         }
     }
 );

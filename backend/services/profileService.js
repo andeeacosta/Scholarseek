@@ -1,0 +1,245 @@
+const PROFILE_FIELDS = [
+    'school',
+    'course',
+    'year_level',
+    'gpa',
+    'grading_scale',
+    'family_income',
+    'location',
+    'region'
+];
+
+// Calculate annual family income bracket
+function getIncomeBracket(income) {
+
+    if (income === null ||
+        income === undefined ||
+        income === '') {
+        return null;
+    }
+
+    const amount = Number(income);
+
+    if (amount <= 100000) {
+        return '₱100,000 and below';
+    }
+
+    if (amount <= 150000) {
+        return 'Over ₱100,000 to ₱150,000';
+    }
+
+    if (amount <= 250000) {
+        return 'Over ₱150,000 to ₱250,000';
+    }
+
+    if (amount <= 500000) {
+        return 'Over ₱250,000 to ₱500,000';
+    }
+
+    return 'Above ₱500,000';
+}
+
+// Calculate profile completeness
+function calculateCompleteness(profile = {}) {
+
+    const completed = PROFILE_FIELDS.filter(field => {
+
+        const value = profile[field];
+
+        return value !== null &&
+               value !== undefined &&
+               String(value).trim() !== '';
+
+    }).length;
+
+    return Math.round(
+        (completed / PROFILE_FIELDS.length) * 100
+    );
+}
+
+// Validate and sanitize profile input
+function validateProfile(body) {
+
+    const errors = [];
+
+    function cleanText(value, maxLength, label) {
+
+        if (value === null ||
+            value === undefined ||
+            value === '') {
+            return null;
+        }
+
+        if (typeof value !== 'string') {
+            errors.push(`${label} must be text`);
+            return null;
+        }
+
+        const cleaned = value.trim();
+
+        if (cleaned.length > maxLength) {
+            errors.push(
+                `${label} must not exceed ${maxLength} characters`
+            );
+        }
+
+        return cleaned || null;
+    }
+
+    function cleanNumber(value, label) {
+
+        if (value === null ||
+            value === undefined ||
+            value === '') {
+            return null;
+        }
+
+        if (
+            !['string', 'number'].includes(typeof value) ||
+            String(value).trim() === ''
+        ) {
+            errors.push(`${label} must be a number`);
+            return null;
+        }
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            errors.push(`${label} must be a valid number`);
+            return null;
+        }
+
+        return number;
+    }
+
+    const profile = {
+        school: cleanText(body.school, 150, 'School'),
+
+        course: cleanText(body.course, 100, 'Course'),
+
+        year_level: cleanNumber(
+            body.year_level,
+            'Year level'
+        ),
+
+        gpa: cleanNumber(body.gpa, 'GPA / GWA'),
+
+        grading_scale: cleanText(
+            body.grading_scale,
+            20,
+            'Grading scale'
+        ),
+
+        family_income: cleanNumber(
+            body.family_income,
+            'Annual family income'
+        ),
+
+        location: cleanText(
+            body.location,
+            150,
+            'City / Municipality'
+        ),
+
+        province: cleanText(
+            body.province,
+            150,
+            'Province'
+        ),
+
+        region: cleanText(
+            body.region,
+            100,
+            'Region'
+        )
+    };
+
+    // Standardize course abbreviation
+    if (profile.course) {
+        profile.course = profile.course.toUpperCase();
+    }
+
+    // Year level validation
+    if (
+        profile.year_level !== null &&
+        (
+            !Number.isInteger(profile.year_level) ||
+            profile.year_level < 1 ||
+            profile.year_level > 8
+        )
+    ) {
+        errors.push(
+            'Year level must be between 1 and 8'
+        );
+    }
+
+    // Grading scales
+    const gradeRanges = {
+        '1.00-5.00': [1, 5],
+        '0.00-4.00': [0, 4],
+        '0-100': [0, 100]
+    };
+
+    if (
+        profile.grading_scale !== null &&
+        !Object.hasOwn(
+            gradeRanges,
+            profile.grading_scale
+        )
+    ) {
+        errors.push('Invalid grading scale');
+    }
+
+    if (profile.gpa !== null) {
+
+        if (
+            !profile.grading_scale ||
+            !Object.hasOwn(
+                gradeRanges,
+                profile.grading_scale
+            )
+        ) {
+            errors.push('Select a valid grading scale');
+
+        } else {
+
+            const [min, max] =
+                gradeRanges[profile.grading_scale];
+
+            if (profile.gpa < min ||
+                profile.gpa > max) {
+
+                errors.push(
+                    `GPA must be between ${min} and ${max}`
+                );
+            }
+        }
+    }
+
+    // Annual income validation
+    if (
+        profile.family_income !== null &&
+        (
+            profile.family_income < 0 ||
+            profile.family_income > 9999999999.99
+        )
+    ) {
+        errors.push('Invalid annual family income');
+    }
+
+    // Income bracket is generated by the server
+    profile.income_bracket =
+        getIncomeBracket(profile.family_income);
+
+    return {
+        valid: errors.length === 0,
+        errors,
+        profile
+    };
+}
+
+module.exports = {
+    getIncomeBracket,
+    calculateCompleteness,
+    validateProfile
+};

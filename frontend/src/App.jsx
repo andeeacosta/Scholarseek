@@ -26,6 +26,9 @@ import StudentDashboard
 import AdminDashboard
     from './pages/AdminDashboard';
 
+import StudentProfile
+    from './pages/StudentProfile';
+
 function App() {
 
     return (
@@ -43,14 +46,14 @@ function App() {
 
                 <Routes>
 
-                    {/* Public landing page */}
+                    {/* Public page */}
 
                     <Route
                         path="/"
                         element={<LandingPage />}
                     />
 
-                    {/* Guest routes */}
+                    {/* Login */}
 
                     <Route
                         path="/login"
@@ -60,6 +63,8 @@ function App() {
                             </GuestRoute>
                         }
                     />
+
+                    {/* Registration */}
 
                     <Route
                         path="/register"
@@ -84,6 +89,17 @@ function App() {
                         element={
                             <ProtectedRoute roles={['student']}>
                                 <StudentDashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Student profile */}
+
+                    <Route
+                        path="/profile"
+                        element={
+                            <ProtectedRoute roles={['student']}>
+                                <StudentProfile />
                             </ProtectedRoute>
                         }
                     />
