@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import ScholarshipPreview from './components/ScholarshipPreview';
+
 import {
   GraduationCap,
   Search,
@@ -207,6 +209,9 @@ function App() {
 
         </div>
       </section>
+
+      {/* Scholarship Preview */}
+          <ScholarshipPreview />
 
       {/* Footer */}
       <footer className="border-t border-slate-200

@@ -5,23 +5,30 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
+const supabase = require('./config/supabase');
+
+const scholarshipRoutes = require(
+    './routes/scholarshipRoutes'
+);
+
 const app = express();
 
 const PORT = process.env.PORT || 5000;
 
-// Security middleware
+
+// ==========================================
+// MIDDLEWARE
+// ==========================================
+
 app.use(helmet());
 
-// Allow frontend requests
 app.use(cors({
     origin: process.env.FRONTEND_URL ||
         'http://localhost:5173'
 }));
 
-// Read JSON request bodies
 app.use(express.json());
 
-// Limit excessive API requests
 app.use('/api', rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 300,
@@ -30,14 +37,17 @@ app.use('/api', rateLimit({
     }
 }));
 
-// Home route
+
+// ==========================================
+// BASIC ROUTES
+// ==========================================
+
 app.get('/', (req, res) => {
     res.json({
         message: 'Welcome to ScholarSeek Backend'
     });
 });
 
-// API test route
 app.get('/api', (req, res) => {
     res.json({
         success: true,
@@ -45,7 +55,6 @@ app.get('/api', (req, res) => {
     });
 });
 
-// Health check
 app.get('/api/health', (req, res) => {
     res.json({
         status: 'online',
@@ -54,18 +63,75 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Handle unknown routes
+
+// ==========================================
+// DATABASE TEST
+// ==========================================
+
+app.get('/api/test-db', async (req, res) => {
+
+    try {
+
+        const { data, error } = await supabase
+            .from('connection_test')
+            .select('message')
+            .eq('id', 1)
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        res.json({
+            success: true,
+            message: data.message
+        });
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        res.status(500).json({
+            success: false,
+            message: 'Database connection failed'
+        });
+
+    }
+
+});
+
+
+// ==========================================
+// SCHOLARSHIP ROUTES
+// ==========================================
+
+app.use(
+    '/api/scholarships',
+    scholarshipRoutes
+);
+
+
+// ==========================================
+// 404 ROUTE
+// ==========================================
+
 app.use((req, res) => {
     res.status(404).json({
         message: 'Route not found'
     });
 });
 
-// Start server
+
+// ==========================================
+// START SERVER
+// ==========================================
+
 app.listen(PORT, '0.0.0.0', () => {
+
     console.log('================================');
     console.log('ScholarSeek Backend');
     console.log(`Server running on port ${PORT}`);
     console.log(`http://localhost:${PORT}`);
     console.log('================================');
+
 });
