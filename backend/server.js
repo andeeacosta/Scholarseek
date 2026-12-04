@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
 const supabase = require('./config/supabase');
+const authRoutes = require('./routes/authRoutes');
 
 const scholarshipRoutes = require(
     './routes/scholarshipRoutes'
@@ -109,6 +110,8 @@ app.use(
     '/api/scholarships',
     scholarshipRoutes
 );
+
+app.use('/api/auth', authRoutes);
 
 
 // ==========================================
