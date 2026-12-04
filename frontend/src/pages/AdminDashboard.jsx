@@ -1,205 +1,407 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import DashboardSkeleton
+    from '../components/DashboardSkeleton';
+
+import { RefreshCw } from 'lucide-react';
 
 import {
-    ShieldCheck,
+    GraduationCap,
     Users,
-    Library,
-    ListChecks,
-    ChartColumn,
-    LogOut
+    CheckCircle,
+    Eye,
+    Bookmark,
+    UserCheck,
+    Plus
 } from 'lucide-react';
 
-import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import {
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    Tooltip,
+    CartesianGrid
+} from 'recharts';
 
-import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import {
+    getDashboard
+} from '../services/adminService';
 
 function AdminDashboard() {
 
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
+    const [data, setData] = useState(null);
 
-    const [accessStatus, setAccessStatus] =
-        useState('Checking administrator access...');
+    const [error, setError] = useState('');
 
-    const [authorized, setAuthorized] =
-        useState(false);
+    const [loading, setLoading] = useState(true);
+
+    const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
 
-        let cancelled = false;
+        const controller = new AbortController();
 
-        api.get('/auth/admin')
+        let active = true;
+
+        setLoading(true);
+        setError('');
+
+        getDashboard(controller.signal)
 
             .then(response => {
 
-                if (!cancelled) {
-                    setAuthorized(true);
-                    setAccessStatus(
-                        response.data.message
+                if (!active) return;
+
+                if (!response?.stats) {
+                    throw new Error(
+                        'Invalid dashboard response'
                     );
                 }
+
+                setData(response);
 
             })
 
             .catch(error => {
 
-                if (!cancelled) {
-                    setAuthorized(false);
-                    setAccessStatus(
-                        error.response?.data?.message ||
-                        'Unable to verify administrator access'
-                    );
+                if (!active ||
+                    error.code === 'ERR_CANCELED') {
+                    return;
+                }
+
+                console.error(
+                    'Dashboard error:',
+                    error.message
+                );
+
+                setError(
+
+                    error.response?.data?.message ||
+
+                    (
+                        error.code === 'ECONNABORTED'
+                            ? 'The database is taking too long to respond.'
+                            : 'Unable to load dashboard statistics.'
+                    )
+
+                );
+
+            })
+
+            .finally(() => {
+
+                if (active) {
+                    setLoading(false);
                 }
 
             });
 
         return () => {
-            cancelled = true;
+
+            active = false;
+
+            controller.abort();
+
         };
 
-    }, []);
+    }, [retryCount]);
 
-    const handleLogout = async () => {
 
-        try {
+    if (loading) {
+        return <DashboardSkeleton />;
+    }
 
-            await logout();
 
-            toast.success('Logged out successfully');
+    if (error || !data) {
 
-            navigate('/login', {
-                replace: true
-            });
+        return (
 
-        } catch (error) {
+            <div className="bg-white border
+                            border-red-200
+                            rounded-2xl p-8
+                            text-center">
 
-            toast.error(error.message);
+                <h2 className="text-xl font-bold
+                               text-slate-900">
 
-        }
-    };
+                    Unable to load dashboard
+
+                </h2>
+
+                <p className="text-red-600 mt-3">
+
+                    {error || 'No dashboard data received.'}
+
+                </p>
+
+                <p className="text-slate-500
+                              text-sm mt-2">
+
+                    Check your internet connection
+                    and try again.
+
+                </p>
+
+                <button
+                    onClick={() =>
+                        setRetryCount(count => count + 1)
+                    }
+                    className="inline-flex
+                               items-center gap-2
+                               bg-indigo-600
+                               hover:bg-indigo-700
+                               text-white px-5 py-3
+                               rounded-xl mt-6"
+                >
+
+                    <RefreshCw size={18} />
+
+                    Try Again
+
+                </button>
+
+            </div>
+
+        );
+
+    }
+
+    const { stats } = data;
 
     const cards = [
         {
-            title: 'Manage Scholarships',
-            icon: Library
+            title: 'Total Scholarships',
+            value: stats.totalScholarships,
+            icon: GraduationCap
         },
         {
-            title: 'Manage Users',
+            title: 'Active Scholarships',
+            value: stats.activeScholarships,
+            icon: CheckCircle
+        },
+        {
+            title: 'Registered Students',
+            value: stats.totalStudents,
             icon: Users
         },
         {
-            title: 'Eligibility Criteria',
-            icon: ListChecks
+            title: 'Active Students',
+            value: stats.activeStudents,
+            icon: UserCheck
         },
         {
-            title: 'System Statistics',
-            icon: ChartColumn
+            title: 'Total Views',
+            value: stats.totalViews,
+            icon: Eye
+        },
+        {
+            title: 'Total Bookmarks',
+            value: stats.totalBookmarks,
+            icon: Bookmark
         }
     ];
 
     return (
+        <div className="space-y-8">
 
-        <div className="min-h-screen bg-slate-50">
+            <div className="flex flex-wrap
+                            items-center justify-between gap-4">
 
-            <nav className="bg-white border-b
-                            border-slate-200
-                            px-6 py-5 flex items-center
-                            justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold">
+                        Dashboard Overview
+                    </h1>
 
-                <div className="flex items-center
-                                gap-2 text-indigo-600
-                                font-bold text-xl">
+                    <p className="text-slate-500 mt-2">
+                        Monitor ScholarSeek platform activity.
+                    </p>
+                </div>
 
-                    <ShieldCheck size={30} />
-                    ScholarSeek Admin
+                <Link
+                    to="/admin/scholarships/new"
+                    className="bg-indigo-600 text-white
+                               rounded-xl px-5 py-3
+                               flex items-center gap-2"
+                >
+                    <Plus size={20} />
+                    Add Scholarship
+                </Link>
+
+            </div>
+
+            <div className="grid grid-cols-1
+                            sm:grid-cols-2 xl:grid-cols-3 gap-5">
+
+                {cards.map(card => {
+
+                    const Icon = card.icon;
+
+                    return (
+                        <div
+                            key={card.title}
+                            className="bg-white border
+                                       border-slate-200
+                                       rounded-2xl p-6 shadow-sm"
+                        >
+
+                            <div className="w-fit bg-indigo-100
+                                            text-indigo-600
+                                            p-3 rounded-xl">
+                                <Icon size={26} />
+                            </div>
+
+                            <p className="text-slate-500 mt-4">
+                                {card.title}
+                            </p>
+
+                            <h2 className="text-3xl
+                                           font-bold mt-2">
+                                {card.value}
+                            </h2>
+
+                        </div>
+                    );
+                })}
+
+            </div>
+
+            <section className="bg-white border
+                                border-slate-200
+                                rounded-2xl p-6">
+
+                <h2 className="text-xl font-bold mb-6">
+                    Most-Viewed Scholarships
+                </h2>
+
+                {stats.totalViews === 0 ? (
+
+                    <p className="text-slate-500">
+                        No scholarship views recorded yet.
+                    </p>
+
+                ) : (
+
+                    <div className="w-full h-80">
+
+                        <ResponsiveContainer
+                            width="100%"
+                            height="100%"
+                        >
+                            <BarChart
+                                data={data.topScholarships}
+                                layout="vertical"
+                                margin={{ left: 10, right: 20 }}
+                            >
+
+                                <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    horizontal={false}
+                                />
+
+                                <XAxis
+                                    type="number"
+                                    allowDecimals={false}
+                                />
+
+                                <YAxis
+                                    type="category"
+                                    dataKey="title"
+                                    width={130}
+                                    tick={{ fontSize: 11 }}
+                                />
+
+                                <Tooltip />
+
+                                <Bar
+                                    dataKey="view_count"
+                                    name="Views"
+                                    fill="#4f46e5"
+                                    radius={[0, 6, 6, 0]}
+                                />
+
+                            </BarChart>
+                        </ResponsiveContainer>
+
+                    </div>
+                )}
+
+            </section>
+
+            <section className="bg-white border
+                                border-slate-200
+                                rounded-2xl p-6">
+
+                <div className="flex justify-between
+                                items-center mb-5">
+
+                    <h2 className="text-xl font-bold">
+                        Recent Scholarships
+                    </h2>
+
+                    <Link
+                        to="/admin/scholarships"
+                        className="text-indigo-600 text-sm"
+                    >
+                        View All
+                    </Link>
 
                 </div>
 
-                <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-2
-                               text-slate-600
-                               hover:text-red-600"
-                >
-                    <LogOut size={20} />
-                    Logout
-                </button>
+                <div className="overflow-x-auto">
 
-            </nav>
+                    <table className="w-full text-left
+                                      text-sm">
 
-            <main className="max-w-7xl mx-auto
-                             p-6 md:p-10">
+                        <thead className="bg-slate-50">
 
-                <h1 className="text-3xl font-bold
-                               text-slate-900">
-                    Administrator Dashboard
-                </h1>
+                            <tr>
+                                <th className="p-3">Title</th>
+                                <th className="p-3">Provider</th>
+                                <th className="p-3">Deadline</th>
+                                <th className="p-3">Status</th>
+                            </tr>
 
-                <p className="text-slate-500 mt-2">
-                    Welcome, {user?.full_name}.
-                </p>
+                        </thead>
 
-                <p className={
-                    `mt-5 ${authorized
-                        ? 'text-green-600'
-                        : 'text-slate-600'}`
-                }>
-                    {accessStatus}
-                </p>
+                        <tbody>
 
-                {authorized && (
+                            {data.recentScholarships.map(s => (
 
-                    <div className="grid grid-cols-1
-                                    sm:grid-cols-2
-                                    lg:grid-cols-4
-                                    gap-6 mt-8">
-
-                        {cards.map(card => {
-
-                            const Icon = card.icon;
-
-                            return (
-
-                                <div
-                                    key={card.title}
-                                    className="bg-white
-                                               border
-                                               border-slate-200
-                                               rounded-2xl
-                                               p-6 shadow-sm"
+                                <tr
+                                    key={s.id}
+                                    className="border-b"
                                 >
 
-                                    <Icon
-                                        size={30}
-                                        className="text-indigo-600"
-                                    />
+                                    <td className="p-3">
+                                        {s.title}
+                                    </td>
 
-                                    <h2 className="font-bold
-                                                   text-slate-900
-                                                   mt-4">
-                                        {card.title}
-                                    </h2>
+                                    <td className="p-3">
+                                        {s.provider}
+                                    </td>
 
-                                    <p className="text-sm
-                                                  text-slate-500
-                                                  mt-2">
-                                        Coming soon
-                                    </p>
+                                    <td className="p-3">
+                                        {s.deadline}
+                                    </td>
 
-                                </div>
-                            );
-                        })}
+                                    <td className="p-3 capitalize">
+                                        {s.status}
+                                    </td>
 
-                    </div>
+                                </tr>
 
-                )}
+                            ))}
 
-            </main>
+                        </tbody>
 
-        </div>
+                    </table>
 
+                </div>
+
+            </section>
+        </div>              
     );
 }
 

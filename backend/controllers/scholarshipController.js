@@ -70,6 +70,84 @@ const getScholarships = async (req, res) => {
     }
 };
 
+const getScholarshipDetails = async (req, res) => {
+    try {
+
+        const id = req.params.id;
+
+        if (
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(id)
+        ) {
+            return res.status(400).json({
+                message: 'Invalid scholarship ID'
+            });
+        }
+
+        const today = new Intl.DateTimeFormat(
+            'en-CA',
+            {
+                timeZone: 'Asia/Manila',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }
+        ).format(new Date());
+
+        const { data, error } = await supabase
+            .from('scholarships')
+            .select(`
+                *,
+                eligibility_criteria (*)
+            `)
+            .eq('id', id)
+            .eq('status', 'active')
+            .gte('deadline', today)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            return res.status(404).json({
+                message: 'Scholarship unavailable'
+            });
+        }
+
+        // Record an authenticated student view
+        const { error: viewError } = await supabase
+            .from('scholarship_views')
+            .insert({
+                scholarship_id: id,
+                user_id: req.user.id
+            });
+
+        if (viewError) {
+            console.error(
+                'View tracking error:',
+                viewError.message
+            );
+        }
+
+        return res.json({
+            success: true,
+            scholarship: data
+        });
+
+    } catch (error) {
+
+        console.error(
+            'Scholarship details error:',
+            error.message
+        );
+
+        return res.status(500).json({
+            message: 'Unable to load scholarship'
+        });
+
+    }
+};
+
 module.exports = {
-    getScholarships
+    getScholarships,
+    getScholarshipDetails
 };

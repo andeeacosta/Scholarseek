@@ -8,6 +8,8 @@ const rateLimit = require('express-rate-limit');
 const supabase = require('./config/supabase');
 const authRoutes = require('./routes/authRoutes');
 
+const adminRoutes = require('./routes/adminRoutes');
+
 const scholarshipRoutes = require(
     './routes/scholarshipRoutes'
 );
@@ -119,6 +121,7 @@ app.use('/api/auth', authRoutes);
 // Student profile routes
 app.use('/api/profile', profileRoutes);
 
+app.use('/api/admin', adminRoutes);
 
 
 // ==========================================

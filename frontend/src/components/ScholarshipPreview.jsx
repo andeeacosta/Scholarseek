@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 import {
@@ -160,17 +161,15 @@ function ScholarshipPreview() {
 
                         </div>
 
-                        <button
-                            disabled
-                            className="w-full mt-5
-                                       bg-indigo-600
-                                       text-white py-3
-                                       rounded-xl
-                                       font-medium
-                                       disabled:opacity-60"
+                        <Link
+                            to={`/scholarships/${scholarship.id}`}
+                            className="block text-center w-full mt-5
+                                    bg-indigo-600 hover:bg-indigo-700
+                                    text-white py-3 rounded-xl
+                                    font-medium"
                         >
                             View Details
-                        </button>
+                        </Link>
 
                     </div>
 

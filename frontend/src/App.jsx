@@ -9,25 +9,29 @@ import { Toaster } from 'react-hot-toast';
 
 import { AuthProvider } from './context/AuthContext';
 
-import ProtectedRoute
-    from './components/ProtectedRoute';
+// Route protection
+import ProtectedRoute from './components/ProtectedRoute';
+import GuestRoute from './components/GuestRoute';
 
-import GuestRoute
-    from './components/GuestRoute';
+// Administrator layout
+import AdminLayout from './components/AdminLayout';
 
+// Public pages
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AuthCallback from './pages/AuthCallback';
 
-import StudentDashboard
-    from './pages/StudentDashboard';
+// Student pages
+import StudentDashboard from './pages/StudentDashboard';
+import StudentProfile from './pages/StudentProfile';
+import ScholarshipDetails from './pages/ScholarshipDetails';
 
-import AdminDashboard
-    from './pages/AdminDashboard';
-
-import StudentProfile
-    from './pages/StudentProfile';
+// Administrator pages
+import AdminDashboard from './pages/AdminDashboard';
+import ManageScholarships from './pages/ManageScholarships';
+import ScholarshipForm from './pages/ScholarshipForm';
+import ManageUsers from './pages/ManageUsers';
 
 function App() {
 
@@ -46,7 +50,7 @@ function App() {
 
                 <Routes>
 
-                    {/* Public page */}
+                    {/* Public Landing Page */}
 
                     <Route
                         path="/"
@@ -75,14 +79,14 @@ function App() {
                         }
                     />
 
-                    {/* Authentication callback */}
+                    {/* Authentication Callback */}
 
                     <Route
                         path="/auth/callback"
                         element={<AuthCallback />}
                     />
 
-                    {/* Student dashboard */}
+                    {/* Student Dashboard */}
 
                     <Route
                         path="/dashboard"
@@ -93,7 +97,7 @@ function App() {
                         }
                     />
 
-                    {/* Student profile */}
+                    {/* Student Profile */}
 
                     <Route
                         path="/profile"
@@ -104,22 +108,72 @@ function App() {
                         }
                     />
 
-                    {/* Administrator dashboard */}
+                    {/* Scholarship Details */}
 
                     <Route
-                        path="/admin/dashboard"
+                        path="/scholarships/:id"
                         element={
-                            <ProtectedRoute roles={['admin']}>
-                                <AdminDashboard />
+                            <ProtectedRoute roles={['student']}>
+                                <ScholarshipDetails />
                             </ProtectedRoute>
                         }
                     />
 
-                    {/* Unknown routes */}
+                    {/* Administrator Routes */}
+
+                    <Route
+                        path="/admin"
+                        element={
+                            <ProtectedRoute roles={['admin']}>
+                                <AdminLayout />
+                            </ProtectedRoute>
+                        }
+                    >
+
+                        <Route
+                            index
+                            element={
+                                <Navigate
+                                    to="/admin/dashboard"
+                                    replace
+                                />
+                            }
+                        />
+
+                        <Route
+                            path="dashboard"
+                            element={<AdminDashboard />}
+                        />
+
+                        <Route
+                            path="scholarships"
+                            element={<ManageScholarships />}
+                        />
+
+                        <Route
+                            path="scholarships/new"
+                            element={<ScholarshipForm />}
+                        />
+
+                        <Route
+                            path="scholarships/:id/edit"
+                            element={<ScholarshipForm />}
+                        />
+
+                        <Route
+                            path="users"
+                            element={<ManageUsers />}
+                        />
+
+                    </Route>
+
+                    {/* Unknown Routes */}
 
                     <Route
                         path="*"
-                        element={<Navigate to="/" replace />}
+                        element={
+                            <Navigate to="/" replace />
+                        }
                     />
 
                 </Routes>
