@@ -6,16 +6,20 @@ node_modules/
 .env.*
 !.env.example
 
-# Build output
+# Production builds
 dist/
 build/
 
 # Logs
 *.log
+npm-debug.log*
 
-# Editor files
+# Editor settings
 .vscode/
 
-# System files
+# Hosting configuration generated locally
+.vercel/
+
+# Operating system files
 .DS_Store
 Thumbs.db
