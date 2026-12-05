@@ -49,66 +49,41 @@ const PORT = process.env.PORT || 5000;
 
 app.use(helmet());
 
-const allowedOrigins = (
-
+    const allowedOrigins = (
     process.env.FRONTEND_URL ||
     'http://localhost:5173'
-
 )
     .split(',')
     .map(origin => origin.trim())
     .filter(Boolean);
 
 app.use(cors({
-
     origin: (origin, callback) => {
 
-        // Allow server-to-server requests
-        // and tools such as Postman.
-
-        if (!origin) {
-
+        if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
-
-        }
-
-        if (allowedOrigins.includes(origin)) {
-
-            return callback(null, true);
-
         }
 
         return callback(
             new Error('Origin not allowed by CORS')
         );
-
     },
 
     methods: [
-
         'GET',
-
         'POST',
-
         'PUT',
-
         'PATCH',
-
         'DELETE',
-
         'OPTIONS'
-
     ],
 
     allowedHeaders: [
-
         'Content-Type',
-
         'Authorization'
-
     ]
-
 }));
+
 
 app.use(express.json());
 
@@ -220,22 +195,24 @@ app.use((req, res) => {
 // START SERVER
 // ==========================================
 
-app.listen(PORT, '0.0.0.0', () => {
+if (!process.env.VERCEL && require.main === module) {
 
-    console.log('==============================');
+    app.listen(PORT, '0.0.0.0', () => {
 
-    console.log('ScholarSeek Backend');
+        console.log('============================');
 
-    console.log(
-        `Environment: ${process.env.NODE_ENV || 'development'}`
-    );
+        console.log('ScholarSeek Backend');
 
-    console.log(
-        `Server running on port ${PORT}`
-    );
+        console.log(
+            `Server running on port ${PORT}`
+        );
 
-    console.log('==============================');
+        console.log('============================');
 
-    startNotificationJob();
+        startNotificationJob();
 
-});
+    });
+
+}
+
+module.exports = app;
