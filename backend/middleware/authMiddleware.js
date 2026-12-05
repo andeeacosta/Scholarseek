@@ -35,13 +35,6 @@ const authenticateUser = async (req, res, next) => {
                 name: authError.name
             });
 
-            if (/unregistered api key|invalid api key/i.test(authError.message)) {
-                return res.status(503).json({
-                    success: false,
-                    message: 'Authentication service is not configured correctly'
-                });
-            }
-
             if (
                 authError.name === 'AuthRetryableFetchError' ||
                 /fetch failed|network|timeout/i.test(

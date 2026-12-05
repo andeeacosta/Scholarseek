@@ -4,9 +4,8 @@ import { supabase } from './supabase';
 const api = axios.create({
 
     baseURL:
-        import.meta.env.PROD
-            ? '/api'
-            : (import.meta.env.VITE_API_URL || 'http://localhost:5000/api'),
+        import.meta.env.VITE_API_URL ||
+        'http://localhost:5000/api',
 
     timeout: 20000
 
