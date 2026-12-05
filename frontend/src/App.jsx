@@ -7,34 +7,71 @@ import {
 
 import { Toaster } from 'react-hot-toast';
 
-import { AuthProvider } from './context/AuthContext';
+// Context providers
+
+import { AuthProvider }
+    from './context/AuthContext';
+
+import { BookmarkProvider }
+    from './context/BookmarkContext';
 
 // Route protection
-import ProtectedRoute from './components/ProtectedRoute';
-import GuestRoute from './components/GuestRoute';
+
+import ProtectedRoute
+    from './components/ProtectedRoute';
+
+import GuestRoute
+    from './components/GuestRoute';
 
 // Administrator layout
-import AdminLayout from './components/AdminLayout';
+
+import AdminLayout
+    from './components/AdminLayout';
 
 // Public pages
+
 import LandingPage from './pages/LandingPage';
+
 import Login from './pages/Login';
+
 import Register from './pages/Register';
+
 import AuthCallback from './pages/AuthCallback';
 
 // Student pages
-import StudentDashboard from './pages/StudentDashboard';
-import StudentProfile from './pages/StudentProfile';
-import ScholarshipDetails from './pages/ScholarshipDetails';
 
-// Administrator pages
-import AdminDashboard from './pages/AdminDashboard';
-import ManageScholarships from './pages/ManageScholarships';
-import ScholarshipForm from './pages/ScholarshipForm';
-import ManageUsers from './pages/ManageUsers';
+import StudentDashboard
+    from './pages/StudentDashboard';
+
+import StudentProfile
+    from './pages/StudentProfile';
+
+import ScholarshipDetails
+    from './pages/ScholarshipDetails';
 
 import ScholarshipMatches
     from './pages/ScholarshipMatches';
+
+import DiscoverScholarships
+    from './pages/DiscoverScholarships';
+
+import SavedScholarships
+    from './pages/SavedScholarships';
+
+// Administrator pages
+
+import AdminDashboard
+    from './pages/AdminDashboard';
+
+import ManageScholarships
+    from './pages/ManageScholarships';
+
+import ScholarshipForm
+    from './pages/ScholarshipForm';
+
+import ManageUsers
+    from './pages/ManageUsers';
+
 
 function App() {
 
@@ -44,153 +81,193 @@ function App() {
 
             <AuthProvider>
 
-                <Toaster
-                    position="top-right"
-                    toastOptions={{
-                        duration: 4000
-                    }}
-                />
+                <BookmarkProvider>
 
-                <Routes>
-
-                    {/* Public Landing Page */}
-
-                    <Route
-                        path="/"
-                        element={<LandingPage />}
+                    <Toaster
+                        position="top-right"
+                        toastOptions={{
+                            duration: 4000
+                        }}
                     />
 
-                    {/* Login */}
+                    <Routes>
 
-                    <Route
-                        path="/login"
-                        element={
-                            <GuestRoute>
-                                <Login />
-                            </GuestRoute>
-                        }
-                    />
-
-                    {/* Registration */}
-
-                    <Route
-                        path="/register"
-                        element={
-                            <GuestRoute>
-                                <Register />
-                            </GuestRoute>
-                        }
-                    />
-
-                    {/* Authentication Callback */}
-
-                    <Route
-                        path="/auth/callback"
-                        element={<AuthCallback />}
-                    />
-
-                    {/* Student Dashboard */}
-
-                    <Route
-                        path="/dashboard"
-                        element={
-                            <ProtectedRoute roles={['student']}>
-                                <StudentDashboard />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    {/* Student Profile */}
-
-                    <Route
-                        path="/profile"
-                        element={
-                            <ProtectedRoute roles={['student']}>
-                                <StudentProfile />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    {/* Personalized Scholarship Matches */}
-
-                    <Route
-                        path="/matches"
-                        element={
-                            <ProtectedRoute roles={['student']}>
-                                <ScholarshipMatches />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    {/* Scholarship Details */}
-
-                    <Route
-                        path="/scholarships/:id"
-                        element={
-                            <ProtectedRoute roles={['student']}>
-                                <ScholarshipDetails />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    {/* Administrator Routes */}
-
-                    <Route
-                        path="/admin"
-                        element={
-                            <ProtectedRoute roles={['admin']}>
-                                <AdminLayout />
-                            </ProtectedRoute>
-                        }
-                    >
+                        {/* Public Landing Page */}
 
                         <Route
-                            index
+                            path="/"
+                            element={<LandingPage />}
+                        />
+
+
+                        {/* Login */}
+
+                        <Route
+                            path="/login"
+                            element={
+                                <GuestRoute>
+                                    <Login />
+                                </GuestRoute>
+                            }
+                        />
+
+
+                        {/* Registration */}
+
+                        <Route
+                            path="/register"
+                            element={
+                                <GuestRoute>
+                                    <Register />
+                                </GuestRoute>
+                            }
+                        />
+
+
+                        {/* Authentication Callback */}
+
+                        <Route
+                            path="/auth/callback"
+                            element={<AuthCallback />}
+                        />
+
+
+                        {/* Student Dashboard */}
+
+                        <Route
+                            path="/dashboard"
+                            element={
+                                <ProtectedRoute roles={['student']}>
+                                    <StudentDashboard />
+                                </ProtectedRoute>
+                            }
+                        />
+
+
+                        {/* Student Profile */}
+
+                        <Route
+                            path="/profile"
+                            element={
+                                <ProtectedRoute roles={['student']}>
+                                    <StudentProfile />
+                                </ProtectedRoute>
+                            }
+                        />
+
+
+                        {/* Scholarship Matches */}
+
+                        <Route
+                            path="/matches"
+                            element={
+                                <ProtectedRoute roles={['student']}>
+                                    <ScholarshipMatches />
+                                </ProtectedRoute>
+                            }
+                        />
+
+
+                        {/* Discover Scholarships */}
+
+                        <Route
+                            path="/discover"
+                            element={
+                                <ProtectedRoute roles={['student']}>
+                                    <DiscoverScholarships />
+                                </ProtectedRoute>
+                            }
+                        />
+
+
+                        {/* Saved Scholarships */}
+
+                        <Route
+                            path="/saved"
+                            element={
+                                <ProtectedRoute roles={['student']}>
+                                    <SavedScholarships />
+                                </ProtectedRoute>
+                            }
+                        />
+
+
+                        {/* Scholarship Details */}
+
+                        <Route
+                            path="/scholarships/:id"
+                            element={
+                                <ProtectedRoute roles={['student']}>
+                                    <ScholarshipDetails />
+                                </ProtectedRoute>
+                            }
+                        />
+
+
+                        {/* Administrator Routes */}
+
+                        <Route
+                            path="/admin"
+                            element={
+                                <ProtectedRoute roles={['admin']}>
+                                    <AdminLayout />
+                                </ProtectedRoute>
+                            }
+                        >
+
+                            <Route
+                                index
+                                element={
+                                    <Navigate
+                                        to="/admin/dashboard"
+                                        replace
+                                    />
+                                }
+                            />
+
+                            <Route
+                                path="dashboard"
+                                element={<AdminDashboard />}
+                            />
+
+                            <Route
+                                path="scholarships"
+                                element={<ManageScholarships />}
+                            />
+
+                            <Route
+                                path="scholarships/new"
+                                element={<ScholarshipForm />}
+                            />
+
+                            <Route
+                                path="scholarships/:id/edit"
+                                element={<ScholarshipForm />}
+                            />
+
+                            <Route
+                                path="users"
+                                element={<ManageUsers />}
+                            />
+
+                        </Route>
+
+
+                        {/* Unknown Routes */}
+
+                        <Route
+                            path="*"
                             element={
                                 <Navigate
-                                    to="/admin/dashboard"
+                                    to="/"
                                     replace
                                 />
                             }
                         />
 
-                        <Route
-                            path="dashboard"
-                            element={<AdminDashboard />}
-                        />
+                    </Routes>
 
-                        <Route
-                            path="scholarships"
-                            element={<ManageScholarships />}
-                        />
-
-                        <Route
-                            path="scholarships/new"
-                            element={<ScholarshipForm />}
-                        />
-
-                        <Route
-                            path="scholarships/:id/edit"
-                            element={<ScholarshipForm />}
-                        />
-
-                        <Route
-                            path="users"
-                            element={<ManageUsers />}
-                        />
-
-                    </Route>
-
-                    {/* Unknown Routes */}
-
-                    <Route
-                        path="*"
-                        element={
-                            <Navigate to="/" replace />
-                        }
-                    />
-
-                </Routes>
+                </BookmarkProvider>
 
             </AuthProvider>
 

@@ -24,9 +24,21 @@ import {
     CheckCircle
 } from 'lucide-react';
 
+import BookmarkButton
+    from '../components/BookmarkButton';
+
+import {
+    useBookmarks
+} from '../context/BookmarkContext';
+
 import api from '../services/api';
 
 function ScholarshipDetails() {
+
+    const {
+    error: bookmarkError,
+    reloadBookmarks
+    } = useBookmarks();
 
     const { id } = useParams();
 
@@ -209,7 +221,49 @@ function ScholarshipDetails() {
 
                 </h2>
 
+                <div className="flex flex-wrap gap-3 mt-6">
+
+    <BookmarkButton
+        scholarshipId={s.id}
+        showLabel={true}
+    />
+
+    <Link
+        to="/saved"
+        className="inline-flex items-center
+                   border border-indigo-200
+                   text-indigo-600
+                   px-5 py-3 rounded-xl"
+    >
+
+        View Saved Scholarships
+
+    </Link>
+
+</div>
+
+{bookmarkError && (
+
+    <div className="mt-4 text-sm text-amber-700">
+
+        <p>{bookmarkError}</p>
+
+        <button
+            onClick={reloadBookmarks}
+            className="text-indigo-600 mt-2"
+        >
+
+            Refresh Saved Scholarships
+
+        </button>
+
+    </div>
+
+)}
+
             </section>
+
+            
 
             <section className="bg-white border
                                 rounded-2xl p-6">

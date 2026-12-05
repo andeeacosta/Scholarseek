@@ -32,9 +32,21 @@ import {
 import ProfileProgress
     from '../components/ProfileProgress';
 
+import {
+    useBookmarks
+} from '../context/BookmarkContext';
+
 function StudentDashboard() {
 
+
     const { user, logout } = useAuth();
+
+    const {
+    bookmarks,
+    loading: bookmarksLoading,
+    error: bookmarksError,
+    reloadBookmarks
+    } = useBookmarks();
 
     const navigate = useNavigate();
 
@@ -113,43 +125,43 @@ function StudentDashboard() {
     // Sidebar navigation
     const menuItems = [
 
-        {
-            title: 'Dashboard',
-            icon: LayoutDashboard,
-            path: '/dashboard'
-        },
+    {
+        title: 'Dashboard',
+        icon: LayoutDashboard,
+        path: '/dashboard'
+    },
 
-        {
-            title: 'Discover Scholarships',
-            icon: Search,
-            path: '/#scholarships'
-        },
+    {
+        title: 'My Scholarship Matches',
+        icon: GraduationCap,
+        path: '/matches'
+    },
 
-        {
-            title: 'Saved Scholarships',
-            icon: Bookmark,
-            path: null
-        },
+    {
+        title: 'Discover Scholarships',
+        icon: Search,
+        path: '/discover'
+    },
 
-        {
-            title: 'Notifications',
-            icon: Bell,
-            path: null
-        },
+    {
+        title: 'Saved Scholarships',
+        icon: Bookmark,
+        path: '/saved'
+    },
 
-        {
-            title: 'My Profile',
-            icon: UserRound,
-            path: '/profile'
-        },
+    {
+        title: 'Notifications',
+        icon: Bell,
+        path: null
+    },
 
-        {
-            title: 'My Scholarship Matches',
-            icon: GraduationCap,
-            path: '/matches'
-        },
-    ];
+    {
+        title: 'My Profile',
+        icon: UserRound,
+        path: '/profile'
+    }
 
+];
 
     // Dashboard cards
     const cards = [
@@ -161,12 +173,22 @@ function StudentDashboard() {
             color: 'bg-indigo-100 text-indigo-600'
         },
 
-        {
-            title: 'Saved Scholarships',
-            icon: Bookmark,
-            description: 'Coming in Phase 7',
-            color: 'bg-blue-100 text-blue-600'
-        },
+       {
+    title: 'Saved Scholarships',
+    icon: Bookmark,
+
+    description: bookmarksLoading
+
+        ? 'Loading...'
+
+        : bookmarksError
+
+            ? 'Unavailable'
+
+            : `${bookmarks.length} saved opportunities`,
+
+    color: 'bg-blue-100 text-blue-600'
+},
 
         {
             title: 'Upcoming Deadlines',
@@ -585,6 +607,168 @@ function StudentDashboard() {
                     </section>
 
                     <RecommendedScholarships />
+
+                    <section className="bg-white border
+                    border-slate-200
+                    rounded-2xl p-6 mt-8">
+
+    <div className="flex flex-wrap
+                    items-center
+                    justify-between gap-3">
+
+        <div>
+
+            <h2 className="text-xl font-bold">
+
+                Saved Scholarships
+
+            </h2>
+
+            <p className="text-sm
+                          text-slate-500 mt-1">
+
+                Keep track of your preferred
+                scholarship opportunities.
+
+            </p>
+
+        </div>
+
+        <Link
+            to="/saved"
+            className="text-indigo-600
+                       text-sm font-medium"
+        >
+
+            View All Saved
+
+        </Link>
+
+    </div>
+
+    {bookmarksLoading && (
+
+        <p className="text-slate-500 mt-5">
+
+            Loading saved scholarships...
+
+        </p>
+
+    )}
+
+    {!bookmarksLoading && bookmarksError && (
+
+        <div className="mt-5">
+
+            <p className="text-red-600 text-sm">
+
+                {bookmarksError}
+
+            </p>
+
+            <button
+                onClick={reloadBookmarks}
+                className="text-indigo-600 mt-2"
+            >
+
+                Try Again
+
+            </button>
+
+        </div>
+
+    )}
+
+    {!bookmarksLoading &&
+     !bookmarksError &&
+     bookmarks.length === 0 && (
+
+        <div className="bg-slate-50
+                        rounded-xl p-5 mt-5">
+
+            <p className="text-slate-600">
+
+                You have not saved any scholarships yet.
+
+            </p>
+
+            <Link
+                to="/discover"
+                className="inline-block
+                           text-indigo-600 mt-3"
+            >
+
+                Discover Scholarships
+
+            </Link>
+
+        </div>
+
+    )}
+
+    {!bookmarksLoading && !bookmarksError && (
+
+        <div className="space-y-3 mt-5">
+
+            {bookmarks.slice(0, 3).map(item => (
+
+                <div
+                    key={item.id}
+                    className="flex flex-wrap
+                               items-center
+                               justify-between
+                               gap-3 border
+                               rounded-xl p-4"
+                >
+
+                    <div className="flex
+                                    items-center gap-3">
+
+                        <Bookmark
+                            className="text-indigo-600"
+                            size={24}
+                        />
+
+                        <div>
+
+                            <h3 className="font-semibold">
+
+                                {item.scholarship?.title ||
+                                 'Unavailable scholarship'}
+
+                            </h3>
+
+                            <p className="text-sm
+                                          text-slate-500
+                                          capitalize">
+
+                                {item.application_status}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <Link
+                        to="/saved"
+                        className="text-indigo-600
+                                   text-sm"
+                    >
+
+                        Manage
+
+                    </Link>
+
+                </div>
+
+            ))}
+
+        </div>
+
+    )}
+
+</section>
 
 
                     {/* Account Information */}

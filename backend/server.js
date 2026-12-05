@@ -20,6 +20,10 @@ const profileRoutes = require(
     './routes/profileRoutes'
 );
 
+const bookmarkRoutes = require(
+    './routes/bookmarkRoutes'
+);
+
 const app = express();
 
 const PORT = process.env.PORT || 5000;
@@ -126,6 +130,8 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use('/api/matches', matchingRoutes);
+
+app.use('/api/bookmarks', bookmarkRoutes);
 
 // ==========================================
 // 404 ROUTE

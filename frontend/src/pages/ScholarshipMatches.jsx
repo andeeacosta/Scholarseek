@@ -24,6 +24,13 @@ import MatchBadge
 import MatchBreakdown
     from '../components/MatchBreakdown';
 
+import BookmarkButton
+    from '../components/BookmarkButton';
+
+import {
+    useBookmarks
+} from '../context/BookmarkContext';
+
 
 function ScholarshipMatches() {
 
@@ -43,6 +50,10 @@ function ScholarshipMatches() {
 
     const [expanded, setExpanded] = useState(null);
 
+    const {
+    error: bookmarkError,
+    reloadBookmarks
+    } = useBookmarks();
 
     // ======================================
     // LOAD PERSONALIZED SCHOLARSHIPS
@@ -551,6 +562,26 @@ function ScholarshipMatches() {
 
                         </p>
 
+                    {bookmarkError && (
+
+                    <div className="bg-amber-50
+                                    rounded-xl p-4">
+
+                        <p>{bookmarkError}</p>
+
+                        <button
+                            onClick={reloadBookmarks}
+                            className="text-indigo-600 mt-2"
+                        >
+
+                            Refresh Saved Scholarships
+
+                        </button>
+
+                    </div>
+
+                )}
+
 
                         {/* Scholarship Match Cards */}
 
@@ -737,6 +768,8 @@ function ScholarshipMatches() {
                                                 : <ChevronDown size={18} />}
 
                                         </button>
+
+                                        <BookmarkButton scholarshipId={item.id} />
 
                                     </div>
 
