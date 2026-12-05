@@ -1,4 +1,5 @@
 const supabase = require('../config/supabase');
+const { isApiKeyError } = require('../services/supabaseErrors');
 
 const authenticateUser = async (req, res, next) => {
     try {
@@ -35,6 +36,13 @@ const authenticateUser = async (req, res, next) => {
                 name: authError.name
             });
 
+            if (isApiKeyError(authError)) {
+                return res.status(503).json({
+                    success: false,
+                    message: 'Authentication service is not configured correctly'
+                });
+            }
+
             if (
                 authError.name === 'AuthRetryableFetchError' ||
                 /fetch failed|network|timeout/i.test(
@@ -58,13 +66,6 @@ const authenticateUser = async (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: 'User session not found'
-            });
-        }
-
-        if (!user.email_confirmed_at) {
-            return res.status(403).json({
-                success: false,
-                message: 'Please verify your email'
             });
         }
 

@@ -106,10 +106,7 @@ export function AuthProvider({ children }) {
 
                     data: {
                         full_name: fullName
-                    },
-
-                    emailRedirectTo:
-                        `${window.location.origin}/auth/callback`
+                    }
 
                 }
             });
@@ -118,6 +115,14 @@ export function AuthProvider({ children }) {
             throw error;
         }
 
+        if (!data.session) {
+            throw new Error(
+                'Unable to sign in after registration. Please try logging in.'
+            );
+        }
+
+        setLoading(true);
+        setSession(data.session);
         return data;
     };
 
@@ -134,6 +139,12 @@ export function AuthProvider({ children }) {
             throw error;
         }
 
+        if (!data.session) {
+            throw new Error('Unable to start your session. Please try again.');
+        }
+
+        setLoading(true);
+        setSession(data.session);
         return data;
     };
 

@@ -1,15 +1,12 @@
 const { createClient } = require('@supabase/supabase-js');
 
-require('dotenv').config();
+require('dotenv').config({
+    path: require('node:path').join(__dirname, '../.env'),
+    quiet: true
+});
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SECRET_KEY;
-
-if (!supabaseUrl || !supabaseKey) {
-    throw new Error(
-        'Missing Supabase environment variables'
-    );
-}
+const { url: supabaseUrl, key: supabaseKey } =
+    require('../services/supabaseConfig')(process.env);
 
 const supabase = createClient(
     supabaseUrl,

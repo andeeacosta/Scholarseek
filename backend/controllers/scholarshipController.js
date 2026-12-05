@@ -1,4 +1,5 @@
 const supabase = require('../config/supabase');
+const { isApiKeyError } = require('../services/supabaseErrors');
 
 // Get all active, unexpired scholarships
 const getScholarships = async (req, res) => {
@@ -62,9 +63,11 @@ const getScholarships = async (req, res) => {
             error.message
         );
 
-        res.status(500).json({
+        res.status(isApiKeyError(error) ? 503 : 500).json({
             success: false,
-            message: 'Failed to fetch scholarships'
+            message: isApiKeyError(error)
+                ? 'Database service is not configured correctly'
+                : 'Failed to fetch scholarships'
         });
 
     }
