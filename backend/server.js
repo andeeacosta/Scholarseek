@@ -24,6 +24,14 @@ const bookmarkRoutes = require(
     './routes/bookmarkRoutes'
 );
 
+const notificationRoutes = require(
+    './routes/notificationRoutes'
+);
+
+const {
+    startNotificationJob
+} = require('./jobs/notificationJob');
+
 const app = express();
 
 const PORT = process.env.PORT || 5000;
@@ -133,6 +141,8 @@ app.use('/api/matches', matchingRoutes);
 
 app.use('/api/bookmarks', bookmarkRoutes);
 
+app.use('/api/notifications', notificationRoutes);
+
 // ==========================================
 // 404 ROUTE
 // ==========================================
@@ -150,10 +160,13 @@ app.use((req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
 
+
+
     console.log('================================');
     console.log('ScholarSeek Backend');
     console.log(`Server running on port ${PORT}`);
     console.log(`http://localhost:${PORT}`);
     console.log('================================');
+    startNotificationJob();
 
 });

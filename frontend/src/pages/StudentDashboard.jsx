@@ -36,6 +36,16 @@ import {
     useBookmarks
 } from '../context/BookmarkContext';
 
+import NotificationBell
+    from '../components/NotificationBell';
+
+import UpcomingDeadlines
+    from '../components/UpcomingDeadlines';
+
+import {
+    useNotifications
+} from '../context/NotificationContext';
+
 function StudentDashboard() {
 
 
@@ -47,6 +57,16 @@ function StudentDashboard() {
     error: bookmarksError,
     reloadBookmarks
     } = useBookmarks();
+
+    const {
+
+    unreadCount,
+
+    loading: notificationsLoading,
+
+    error: notificationsError
+
+    } = useNotifications();
 
     const navigate = useNavigate();
 
@@ -152,7 +172,7 @@ function StudentDashboard() {
     {
         title: 'Notifications',
         icon: Bell,
-        path: null
+        path: '/notifications'
     },
 
     {
@@ -165,6 +185,26 @@ function StudentDashboard() {
 
     // Dashboard cards
     const cards = [
+
+        {
+    title: 'Notifications',
+
+    icon: Bell,
+
+    description:
+
+        notificationsLoading
+
+            ? 'Loading...'
+
+            : notificationsError
+
+                ? 'Unavailable'
+
+                : `${unreadCount} unread notifications`,
+
+    color: 'bg-red-100 text-red-600'
+},
 
         {
             title: 'Recommended Scholarships',
@@ -453,12 +493,18 @@ function StudentDashboard() {
 
                     <div className="mb-8">
 
-                        <h1 className="text-3xl font-bold
-                                       text-slate-900">
+                        <div className="flex items-center
+                justify-between gap-4">
 
-                            Welcome, {user?.full_name || 'Student'}!
+    <h1 className="text-3xl font-bold">
 
-                        </h1>
+        Welcome, {user?.full_name}!
+
+    </h1>
+
+    <NotificationBell />
+
+</div>
 
                         <p className="text-slate-500 mt-2">
 
@@ -607,6 +653,7 @@ function StudentDashboard() {
                     </section>
 
                     <RecommendedScholarships />
+                    <UpcomingDeadlines />
 
                     <section className="bg-white border
                     border-slate-200
@@ -770,6 +817,62 @@ function StudentDashboard() {
 
 </section>
 
+                <section className="bg-white border
+                    border-slate-200
+                    rounded-2xl p-6 mt-8">
+
+    <div className="flex items-center
+                    justify-between gap-4">
+
+        <div>
+
+            <h2 className="text-xl font-bold">
+
+                Notification Center
+
+            </h2>
+
+            <p className="text-sm
+                          text-slate-500 mt-2">
+
+                {notificationsLoading
+
+                    ? 'Checking notifications...'
+
+                    : notificationsError
+
+                        ? 'Notifications temporarily unavailable'
+
+                        : unreadCount > 0
+
+                            ? `You have ${unreadCount} unread notifications.`
+
+                            : 'You have no unread notifications.'}
+
+            </p>
+
+        </div>
+
+        <NotificationBell />
+
+    </div>
+
+    <Link
+
+        to="/notifications"
+
+        className="inline-block
+                   bg-indigo-600
+                   text-white px-5 py-3
+                   rounded-xl mt-5"
+
+    >
+
+        View All Notifications
+
+    </Link>
+
+</section>
 
                     {/* Account Information */}
 
