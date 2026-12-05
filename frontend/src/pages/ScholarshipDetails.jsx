@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 
 import {
+    getSingleMatch
+} from '../services/matchingService';
+
+import MatchBadge
+    from '../components/MatchBadge';
+
+import MatchBreakdown
+    from '../components/MatchBreakdown';
+
+import {
     Link,
     useParams
 } from 'react-router-dom';
@@ -22,6 +32,9 @@ function ScholarshipDetails() {
 
     const [scholarship, setScholarship] = useState(null);
     const [error, setError] = useState('');
+    const [match, setMatch] = useState(null);
+    const [matchLoading, setMatchLoading] = useState(true);
+    const [matchError, setMatchError] = useState('');
 
     useEffect(() => {
 
@@ -56,6 +69,69 @@ function ScholarshipDetails() {
         };
 
     }, [id]);
+
+    useEffect(() => {
+
+    const controller = new AbortController();
+
+    let active = true;
+
+    setMatch(null);
+    setMatchLoading(true);
+    setMatchError('');
+
+    getSingleMatch(id, controller.signal)
+
+        .then(response => {
+
+            if (active) {
+
+                setMatch(response);
+
+            }
+
+        })
+
+        .catch(error => {
+
+            if (
+                active &&
+                error.code !== 'ERR_CANCELED'
+            ) {
+
+                setMatchError(
+
+                    error.response?.data?.message ||
+
+                    'Unable to calculate your match.'
+
+                );
+
+            }
+
+        })
+
+        .finally(() => {
+
+            if (active) {
+
+                setMatchLoading(false);
+
+            }
+
+        });
+
+    return () => {
+
+        active = false;
+
+        controller.abort();
+
+    };
+
+}, [id]);
+
+    
 
     if (error) {
         return (
@@ -157,6 +233,117 @@ function ScholarshipDetails() {
                 </p>
 
             </section>
+
+            {/* Personalized Eligibility Assessment */}
+
+<section className="bg-white border
+                    border-slate-200
+                    rounded-2xl p-6">
+
+    <h2 className="text-xl font-bold mb-5">
+
+        Your Eligibility Assessment
+
+    </h2>
+
+    {matchLoading && (
+
+        <p className="text-slate-500">
+
+            Calculating your scholarship match...
+
+        </p>
+
+    )}
+
+    {!matchLoading && matchError && (
+
+        <p className="text-red-600">
+
+            {matchError}
+
+        </p>
+
+    )}
+
+    {!matchLoading && !matchError && match && (
+
+        <>
+
+            <div className="bg-slate-50
+                            rounded-xl p-5">
+
+                <MatchBadge
+                    percentage={match.match_percentage}
+                    status={match.eligibility_status}
+                />
+
+                <p className="text-sm
+                              text-slate-600 mt-4">
+
+                    {match.matched_criteria}
+                    {' of '}
+                    {match.total_criteria}
+                    {' requirements satisfied'}
+
+                </p>
+
+                {match.unmet_required > 0 && (
+
+                    <p className="text-red-600
+                                  text-sm mt-2">
+
+                        You currently do not meet all
+                        mandatory requirements.
+
+                    </p>
+
+                )}
+
+                {match.missing_required > 0 && (
+
+                    <Link
+                        to="/profile"
+                        className="inline-block
+                                   text-indigo-600
+                                   font-medium mt-3"
+                    >
+
+                        Complete Missing Information
+
+                    </Link>
+
+                )}
+
+            </div>
+
+            <div className="mt-6">
+
+                <h3 className="font-bold mb-4">
+
+                    Matching Explanation
+
+                </h3>
+
+                <MatchBreakdown
+                    results={match.criteria_results}
+                />
+
+            </div>
+
+            <p className="text-xs
+                          text-slate-500 mt-5">
+
+                Final eligibility and approval are
+                determined by the scholarship provider.
+
+            </p>
+
+        </>
+
+    )}
+
+</section>
 
             <section className="bg-white border
                                 rounded-2xl p-6">

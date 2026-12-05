@@ -7,7 +7,9 @@ const rateLimit = require('express-rate-limit');
 
 const supabase = require('./config/supabase');
 const authRoutes = require('./routes/authRoutes');
-
+const matchingRoutes = require(
+    './routes/matchingRoutes'
+);
 const adminRoutes = require('./routes/adminRoutes');
 
 const scholarshipRoutes = require(
@@ -123,6 +125,7 @@ app.use('/api/profile', profileRoutes);
 
 app.use('/api/admin', adminRoutes);
 
+app.use('/api/matches', matchingRoutes);
 
 // ==========================================
 // 404 ROUTE

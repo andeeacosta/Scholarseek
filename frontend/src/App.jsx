@@ -33,6 +33,9 @@ import ManageScholarships from './pages/ManageScholarships';
 import ScholarshipForm from './pages/ScholarshipForm';
 import ManageUsers from './pages/ManageUsers';
 
+import ScholarshipMatches
+    from './pages/ScholarshipMatches';
+
 function App() {
 
     return (
@@ -104,6 +107,17 @@ function App() {
                         element={
                             <ProtectedRoute roles={['student']}>
                                 <StudentProfile />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Personalized Scholarship Matches */}
+
+                    <Route
+                        path="/matches"
+                        element={
+                            <ProtectedRoute roles={['student']}>
+                                <ScholarshipMatches />
                             </ProtectedRoute>
                         }
                     />

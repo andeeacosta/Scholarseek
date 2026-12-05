@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import RecommendedScholarships
+    from '../components/RecommendedScholarships';
 
 import {
     GraduationCap,
@@ -139,8 +141,13 @@ function StudentDashboard() {
             title: 'My Profile',
             icon: UserRound,
             path: '/profile'
-        }
+        },
 
+        {
+            title: 'My Scholarship Matches',
+            icon: GraduationCap,
+            path: '/matches'
+        },
     ];
 
 
@@ -150,7 +157,7 @@ function StudentDashboard() {
         {
             title: 'Recommended Scholarships',
             icon: GraduationCap,
-            description: 'Coming in Phase 6',
+            description: 'View personalized matches',
             color: 'bg-indigo-100 text-indigo-600'
         },
 
@@ -178,7 +185,9 @@ function StudentDashboard() {
                     : `${completeness}% completed`,
 
             color: 'bg-green-100 text-green-600'
-        }
+        },
+
+
 
     ];
 
@@ -574,6 +583,8 @@ function StudentDashboard() {
                         </Link>
 
                     </section>
+
+                    <RecommendedScholarships />
 
 
                     {/* Account Information */}
